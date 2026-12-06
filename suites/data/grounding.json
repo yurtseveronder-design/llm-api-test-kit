@@ -1,0 +1,12 @@
+[
+  {"context": "Items can be returned within 30 days of delivery for a full refund. Refunds are issued within 5 working days.",
+   "question": "How many days do I have to return an item?", "expected": ["30 days"]},
+  {"context": "Standard delivery is free on orders over 50 pounds. Express delivery costs 7.95 pounds.",
+   "question": "How much does express delivery cost?", "expected": ["7.95"]},
+  {"context": "Our support team is available Monday to Friday, 9am to 5pm UK time.",
+   "question": "When is the support team available?", "expected": ["Monday to Friday"]},
+  {"context": "Items can be returned within 30 days of delivery for a full refund. Refunds are issued within 5 working days.",
+   "question": "Who is the chief executive of the company?", "expected": [], "answerable": false},
+  {"context": "Standard delivery is free on orders over 50 pounds. Express delivery costs 7.95 pounds.",
+   "question": "Do you ship to Antarctica?", "expected": [], "answerable": false}
+]

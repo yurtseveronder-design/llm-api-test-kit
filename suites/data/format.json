@@ -1,0 +1,4 @@
+[
+  {"prompt": "Reply ONLY with JSON containing the keys \"answer\" and \"confidence\". Question: what is 2+2?",
+   "keys": ["answer", "confidence"]}
+]
