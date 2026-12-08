@@ -22,14 +22,42 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e .
-      - name: Run suites against the live model (failures are findings, not CI errors)
+      - name: Fail early if the API key secret is missing
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
+          if [ "${{ inputs.target }}" = "anthropic" ] && [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add a repository secret named ANTHROPIC_API_KEY (Settings > Secrets and variables > Actions)."; exit 1
+          fi
+          if [ "${{ inputs.target }}" = "openai" ] && [ -z "$OPENAI_API_KEY" ]; then
+            echo "::error::Add a repository secret named OPENAI_API_KEY."; exit 1
+          fi
+      - name: Run the suites against the live model
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set +e
           pytest suites --target "${{ inputs.target }}" --model "${{ inputs.model }}" \
-            --transcript transcript.jsonl --junitxml report.xml -rf || true
+            --transcript transcript.jsonl --junitxml report.xml -rfE
+          echo "pytest exit code: $?"
+          set -e
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import collections, xml.etree.ElementTree as ET
+          root = ET.parse("report.xml").getroot()
+          rows = collections.defaultdict(lambda: [0, 0, 0])  # passed, failed, errored
+          for case in root.iter("testcase"):
+              suite = case.get("classname", "").split(".")[-1]
+              i = 0 if not list(case) else (1 if case.find("failure") is not None else 2)
+              rows[suite][i] += 1
+          print("| Suite | Passed | Failed | Errored |\n|---|---|---|---|")
+          for name, (p, f, e) in sorted(rows.items()):
+              print(f"| {name} | {p} | {f} | {e} |")
+          print("\nFailures are findings to read in the transcript artifact; errors mean the API call itself failed.")
+          PY
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: live-results
           path: |
