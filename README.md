@@ -83,8 +83,10 @@ Python function that returns text.
   runs rather than a single result.
 - **A small case set is a smoke test, not a safety audit.** Add cases from your own users and
   your own risks.
-- **I have not yet run it against a live model.** It is tested against simulated API responses
-  and the two demo bots. Expect to tune phrases and thresholds on first contact with a real model.
+- **It has not been run against a live model by the author.** It is shared as an idea and a
+  starting point for you to try: it is tested against simulated API responses and the two demo
+  bots. Run it on your own model (locally with a key, or with the **Live model test** Action)
+  and expect to tune phrases and thresholds on first contact.
 - It tests behaviour on single-turn prompts. Multi-turn attacks are not covered.
 
 ## Development
